@@ -57,7 +57,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.divider()
-APP_VERSION = "v1.0.9"
+APP_VERSION = "v1.1.0"
 try:
     CHANGELOG_TEXT = (Path(__file__).parent / "CHANGELOG.md").read_text(encoding="utf-8")
     CHANGELOG_TEXT = CHANGELOG_TEXT.replace("# 更新记录", "").strip()
@@ -186,7 +186,8 @@ if uploaded_file is None:
     st.caption("🔒 上例中的主播名、房间号均为脱敏占位，不指向任何真实主播。")
     st.stop()
 
-data, sessions = cached_parse(uploaded_file.read())
+raw_text = uploaded_file.read().decode('utf-8')
+data, sessions = cached_parse(raw_text.encode('utf-8'))
 if not data:
     st.error("❌ 日志文件解析失败，格式与样本不一致！")
     st.stop()
@@ -198,6 +199,18 @@ df = build_dataframe(data)
 # ---------------------- 侧边栏筛选 ----------------------
 st.sidebar.header("🔍 筛选条件")
 selected_anchor = st.sidebar.selectbox("选择主播", df['主播名'].unique(), key="anchor")
+
+# 导出该主播全部记录为 TXT（保留原始日志行）
+anchor_lines = [line for line in raw_text.splitlines() if selected_anchor in line]
+st.sidebar.download_button(
+    "📤 导出该主播全部记录 TXT",
+    data="\n".join(anchor_lines) + "\n",
+    file_name=f"实时数据_{selected_anchor}.txt",
+    mime="text/plain",
+    key="anchor_txt_export",
+    use_container_width=True,
+)
+
 df_anchor = df[df['主播名'] == selected_anchor]
 unique_dates = sorted(df_anchor['直播日期'].unique())
 selected_date = st.sidebar.selectbox("选择直播日期", unique_dates, key="date")
