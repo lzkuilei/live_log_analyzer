@@ -1,6 +1,14 @@
+# Python
 __pycache__/
 *.py[cod]
+
+# 运行日志与临时文件
+streamlit.log
+streamlit.err
+e.log
+runs.log
+
+# 本地环境
 .venv/
 venv/
 .env
-data/*.log
