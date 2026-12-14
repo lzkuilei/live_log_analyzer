@@ -49,4 +49,7 @@ python pack.py
 
 - 每次修改：`APP_VERSION` 递增 + `CHANGELOG.md` 顶部加条目
 - 确认稳定后：`git commit` → `git tag -f stable-baseline` → 推送
+- **重要版本里程碑**：发版时另打带注释的版本标签并推送，方便随时回退：
+  `git tag -a vX.Y.Z -m "里程碑：vX.Y.Z 功能摘要"` → `git push origin vX.Y.Z`
+  回退方式：`git log vX.Y.Z..HEAD --oneline` 查看后续改动；`git reset --hard vX.Y.Z` 彻底回退
 - exe 用户更新：整文件夹替换，侧边栏版本号核对为最新
